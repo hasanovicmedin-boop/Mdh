@@ -971,4 +971,27 @@ online=others.size;const now=performance.now();if(now-sent>100){sent=now;room.pr
 
 function loop(n){const dt=Math.min(.05,(n-(last??n))/1000);last=n;swim();if(mode&&hp<=0){if(!deadDone){die();respawn();safeUntil=Date.now()+5000;say('💀 Mort ! Ton stuff est dans un sac. Protégé 5 s.')}if(mode==='multi')ai(dt,true)}if(mode&&hp>0){guestBite(dt);thirst(dt);step(dt);tick+=dt;if(tick>=2){tick=0;cook()}}updateUse();sync();if(online)$('hud').textContent=$('hud').textContent.split('  👥')[0]+'  👥 '+(online+1);if(sprint&&(jx||jy)&&hp>0){fp.position.y+=Math.sin(n*.018)*.035;fp.position.z+=Math.cos(n*.018)*.05}cam.rotation.set((sprint&&(jx||jy)?Math.abs(Math.sin(n*.011))*.018:0)+pitch+(shake?(Math.random()-.5)*shake*.12:0),yaw,shake?Math.sin(shake*80)*shake*.05:0);$('hand').style.transform=swing?'translate(-60px,-70px) rotate(-30deg)':'none';torchLight.intensity=held==='torche'&&hp>0?1.7+Math.random()*.25:0;gadgets(dt);visuals(dt);extras(dt);glide(dt);industry(dt);animate(dt);extra3();extra5(dt);extra4(dt);topInfo(dt);lightsAndCull(dt);if(mode&&hp>0)caveDinos(dt);autoSync(dt);offlineTurrets(dt);regenDinos(dt);world2(dt);if(inCave!==arena)$('boss').style.display='none';podButton();if(inCave){sc.background.setHex(0x14100c);sc.fog.color.setHex(0x14100c)}bombs(dt);doors(dt);wheelView();viewHand();ren.render(sc,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+  cd /mnt/user-data/outputs && cp survie.html /tmp/bak.html && cat > /tmp/up.py <<'EOF'
+s=open('survie.html').read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,(a,s.count(a))
+    s=s.replace(a,b)
+# les données envoyées gardent les munitions et l'inventaire cohérents
+rep("function packClaim(l){return{","function packClaim(l){for(const b of l)if(b[0]==='tourelle'&&b.inv)b.inv.balle=b.am||0;return{")
+# retour du propriétaire : le contenu pillé disparaît vraiment
+rep("if(c&&c.shot>shotSeen){","""if(c&&c.loot>lootSeen){try{const list=JSON.parse(c.b),iv=JSON.parse(c.inv),am=JSON.parse(c.am||'[]');list.forEach((b,i)=>{const m=mine.find(m=>m.d[0]===b[0]&&Math.abs(m.d[1]-b[1])<.05&&Math.abs(m.d[2]-b[2])<.05&&Math.abs(m.d[3]-b[3])<.05),st=m&&stations().find(a=>a.g===m.g);if(!st)return;if(iv[i]&&typeof iv[i]==='object')stores[st.id]=iv[i];if(b[0]==='tourelle'){stores[st.id]=stores[st.id]||{};stores[st.id].balle=am[i]||0}});lootSeen=c.loot;save();say('⚠� Des affaires ont été prises dans ta base.')}catch(e){}}
+if(c&&c.shot>shotSeen){""")
+rep("JSON.stringify({pods,raidSeen,","JSON.stringify({pods,lootSeen,bodySeen,raidSeen,")
+rep("raidSeen=s.raidSeen||0;","raidSeen=s.raidSeen||0;lootSeen=s.lootSeen||0;bodySeen=s.bodySeen||0;")
+# ouvrir une station hors ligne ou fouiller un corps
+rep("function context(){if(ride)return['⬇� Descendre',dismount];","function context(){if(ride)return['⬇� Descendre',dismount];const sleeper=nearBody();if(sleeper)return['🔍 Fouiller '+bodies[sleeper].name,()=>openRaid({body:sleeper})];")
+rep("const st=closest();if(st)return['📦 Ouvrir',","const st=closest();if(st&&st.g.userData.claim)return['🔓 Piller',()=>openRaid({g:st.g})];if(st)return['📦 Ouvrir',")
+rep("if(tab==='dino')h+=dinoView();","if(tab==='raid')h+=raidView();else if(tab==='dino')h+=dinoView();")
+rep("if(a==='tab')tab=k;","if(a==='tab')tab=k;\nif(['rtake','rgear','rpod','rall'].includes(a)){takeLoot(a,k);return}")
+rep("for(const part of['claims','bags'])","for(const part of['claims','bags','bodies'])")
+rep("bags={};pending={};claims={};","bags={};pending={};claims={};bodies={};")
+code=r'''let lootSeen=0,bodySeen=0,bodies={},raidTarget=null,looting=false,bodyT=0,bodyBusy=false,bodySig='',bodySent=0;const sleepers=new Map();
+const cleanItems=o=>{const r={};for(const k in o||{})if(k in ICON&&Number.isFini
+… (last line cut; +102 more rows)
 </script></body></html>
